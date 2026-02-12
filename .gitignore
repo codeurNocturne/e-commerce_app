@@ -1,0 +1,26 @@
+# Node modules
+node_modules/
+
+# Environment variables
+.env
+
+database.sql
+
+functions.sql
+
+# Uploads images
+uploads/
+
+# Logs
+npm-debug.log*
+logs/
+
+# Docker
+.dockerignore
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Git
+.git

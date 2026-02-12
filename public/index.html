@@ -1,0 +1,328 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0, user-scalable=yes">
+    <meta name="description" content="Boutique e-commerce moderne avec les meilleurs produits">
+    <meta name="theme-color" content="#ff6a00">
+    <meta name="mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="default">
+    <title>ShopPro - E-Commerce</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <!-- Navbar fixe -->
+    <nav id="navbar">
+        <div class="nav-container">
+            <div class="logo">ShopPro</div>
+            <div class="search-bar">
+                <input type="text" id="searchInput" placeholder="Rechercher un produit...">
+                <button onclick="rechercher()"><i class="fas fa-search"></i></button>
+            </div>
+            <div class="nav-links" id="navLinks">
+                <a href="#" onclick="afficherSection('accueil')"><i class="fas fa-home"></i> Accueil</a>
+                <a href="#" onclick="afficherSection('produits')"><i class="fas fa-box"></i> Produits</a>
+                <a href="#" onclick="afficherSection('forum')"><i class="fas fa-comments"></i> Forum</a>
+                <div class="panier-icon" onclick="afficherPanier()">
+                    <i class="fas fa-shopping-cart"></i> <span id="panierCount">0</span>
+                </div>
+                <a href="#" onclick="afficherSection('connexion')" id="connexionBtn"><i class="fas fa-sign-in-alt"></i> Connexion</a>
+                <div id="userInfo" style="display:none;">
+                    <img id="userPhoto" class="user-photo" src="" alt="">
+                    <span id="userPrenom"></span>
+                    <a href="#" onclick="deconnexion()"><i class="fas fa-sign-out-alt"></i> Déconnexion</a>
+                </div>
+            </div>
+            <button class="hamburger" id="hamburger" onclick="toggleMenu()">
+                <i class="fas fa-bars"></i>
+            </button>
+        </div>
+    </nav>
+
+    <!-- Section Accueil -->
+    <section id="accueil" class="section active">
+        <div class="hero">
+            <h1 class="fade-in">Bienvenue sur ShopPro</h1>
+            <p class="fade-in">Découvrez nos meilleurs produits</p>
+        </div>
+
+        <!-- Carrousel mobile -->
+        <div class="carrousel-mobile">
+            <h3><i class="fas fa-fire"></i> Sélection du moment</h3>
+            <div class="carrousel-container" id="carrouselProduits1"></div>
+        </div>
+
+        <!-- Filtres -->
+        <div class="filtres">
+            <button onclick="filtrerProduits('tous')"><i class="fas fa-th"></i> Tous</button>
+            <button onclick="filtrerProduits('promo')"><i class="fas fa-tag"></i> En Promotion</button>
+            <button onclick="filtrerProduits('limite')"><i class="fas fa-star"></i> Édition Limitée</button>
+            <button onclick="filtrerProduits('populaire')"><i class="fas fa-fire"></i> Plus Vendus</button>
+            <select id="categorieFilter" onchange="filtrerParCategorie()">
+                <option value="">Toutes les catégories</option>
+            </select>
+        </div>
+
+        <!-- Grille de produits -->
+        <div id="produitsGrid" class="produits-grid"></div>
+
+        <!-- Carrousel mobile 2 -->
+        <div class="carrousel-mobile">
+            <h3><i class="fas fa-bolt"></i> Ne manquez pas</h3>
+            <div class="carrousel-container" id="carrouselProduits2"></div>
+        </div>
+    </section>
+
+    <!-- Section Produits (identique à accueil mais séparée) -->
+    <section id="produits" class="section">
+        <h2>Tous nos produits</h2>
+        <div class="filtres">
+            <button onclick="filtrerProduits('tous')">Tous</button>
+            <button onclick="filtrerProduits('promo')">En Promotion</button>
+            <button onclick="filtrerProduits('limite')">Édition Limitée</button>
+            <button onclick="filtrerProduits('populaire')">Plus Vendus</button>
+            <select id="categorieFilter2" onchange="filtrerParCategorie()">
+                <option value="">Toutes les catégories</option>
+            </select>
+        </div>
+        <div id="produitsGrid2" class="produits-grid"></div>
+    </section>
+
+    <!-- Section Admin -->
+    <section id="admin" class="section">
+        <h2>Panneau d'administration</h2>
+        
+        <!-- Onglets admin -->
+        <div class="admin-tabs">
+            <button onclick="afficherOngletAdmin('produits')">Gérer Produits</button>
+            <button onclick="afficherOngletAdmin('commandes')">Commandes</button>
+            <button onclick="afficherOngletAdmin('stats')">Statistiques</button>
+            <button onclick="afficherOngletAdmin('forum')">Forum</button>
+            <button onclick="afficherOngletAdmin('utilisateurs')">Gérer Utilisateurs</button>
+        </div>
+
+        <!-- Gestion produits -->
+        <div id="adminProduits" class="admin-content">
+            <h3>Ajouter un produit</h3>
+            <form id="formProduit" enctype="multipart/form-data">
+                <input type="text" id="nomProduit" placeholder="Nom du produit" required>
+                <textarea id="descProduit" placeholder="Description" required></textarea>
+                <input type="number" id="prixProduit" placeholder="Prix (minimum 25 FCFA)" step="0.01" min="25" required>
+                <input type="number" id="prixPromoProduit" placeholder="Prix promo (optionnel, minimum 25 FCFA)" step="0.01" min="25">
+                <input type="number" id="stockProduit" placeholder="Stock" min="0" required>
+                <select id="categorieProduit" required></select>
+                <div class="file-upload">
+                    <label for="imageProduit"><i class="fas fa-upload"></i> Choisir une image</label>
+                    <input type="file" id="imageProduit" accept="image/*">
+                    <span id="imageFileName"></span>
+                </div>
+                <label><input type="checkbox" id="estLimite"> Édition limitée</label>
+                <label><input type="checkbox" id="estPromo"> En promotion</label>
+                <button type="submit"><i class="fas fa-plus"></i> Ajouter produit</button>
+            </form>
+            
+            <h3>Liste des produits</h3>
+            
+            <!-- Barre de recherche et filtres -->
+            <div class="admin-filters">
+                <input type="text" id="searchProduitAdmin" placeholder="Rechercher un produit..." style="flex:1; padding:0.7rem; border:2px solid var(--border-color); border-radius:5px;">
+                <select id="triProduitAdmin" style="padding:0.7rem; border:2px solid var(--border-color); border-radius:5px;">
+                    <option value="">Trier par...</option>
+                    <option value="nom">Nom (A-Z)</option>
+                    <option value="prix_asc">Prix croissant</option>
+                    <option value="prix_desc">Prix décroissant</option>
+                    <option value="date">Plus récents</option>
+                    <option value="stock">Stock</option>
+                </select>
+                <select id="categorieFilterAdmin" style="padding:0.7rem; border:2px solid var(--border-color); border-radius:5px;">
+                    <option value="">Toutes catégories</option>
+                </select>
+                <select id="filtreTypeAdmin" style="padding:0.7rem; border:2px solid var(--border-color); border-radius:5px;">
+                    <option value="">Tous les types</option>
+                    <option value="promo">En promotion</option>
+                    <option value="limite">Édition limitée</option>
+                    <option value="stock_faible">Stock faible (&lt;10)</option>
+                </select>
+            </div>
+            
+            <div id="listeProduits"></div>
+        </div>
+
+        <!-- Commandes -->
+        <div id="adminCommandes" class="admin-content" style="display:none;">
+            <h3>Commandes reçues</h3>
+            <div id="listeCommandes"></div>
+        </div>
+
+        <!-- Statistiques -->
+        <div id="adminStats" class="admin-content" style="display:none;">
+            <h3>Statistiques de vente</h3>
+            
+            <!-- Cartes statistiques -->
+            <div class="stats-cards">
+                <div class="stat-card">
+                    <i class="fas fa-users"></i>
+                    <div>
+                        <h4 id="statTotalClients">0</h4>
+                        <p>Total Clients</p>
+                    </div>
+                </div>
+                <div class="stat-card">
+                    <i class="fas fa-money-bill-wave"></i>
+                    <div>
+                        <h4 id="statRevenuTotal">0 FCFA</h4>
+                        <p>Revenu Total</p>
+                    </div>
+                </div>
+                <div class="stat-card">
+                    <i class="fas fa-shopping-cart"></i>
+                    <div>
+                        <h4 id="statCommandesJour">0</h4>
+                        <p>Commandes du jour</p>
+                    </div>
+                </div>
+            </div>
+            
+            <canvas id="graphiqueVentes"></canvas>
+            <canvas id="graphiqueCategories"></canvas>
+        </div>
+
+        <!-- Forum admin -->
+        <div id="adminForum" class="admin-content" style="display:none;">
+            <h3>Questions du forum</h3>
+            <div id="listeQuestionsAdmin"></div>
+        </div>
+
+        <!-- Gestion utilisateurs -->
+        <div id="adminUtilisateurs" class="admin-content" style="display:none;">
+            <h3>Gestion des utilisateurs</h3>
+            
+            <!-- Recherche utilisateurs -->
+            <div class="admin-filters">
+                <input type="text" id="searchUtilisateur" placeholder="Rechercher par nom ou email..." style="flex:1; padding:0.7rem; border:2px solid var(--border-color); border-radius:5px;">
+                <select id="paginationUsers" style="padding:0.7rem; border:2px solid var(--border-color); border-radius:5px;">
+                    <option value="10">10 par page</option>
+                    <option value="20">20 par page</option>
+                    <option value="50">50 par page</option>
+                </select>
+            </div>
+            
+            <div id="listeUtilisateurs"></div>
+            
+            <!-- Pagination -->
+            <div id="paginationUtilisateurs" style="display:flex; gap:1rem; justify-content:center; margin-top:2rem;"></div>
+        </div>
+    </section>
+
+    <!-- Section Forum -->
+    <section id="forum" class="section">
+        <h2>Forum - Posez vos questions</h2>
+        <form id="formQuestion">
+            <textarea id="questionTexte" placeholder="Votre question..." required></textarea>
+            <button type="submit">Envoyer</button>
+        </form>
+        <div id="listeQuestions"></div>
+    </section>
+
+    <!-- Section Connexion -->
+    <section id="connexion" class="section">
+        <div class="auth-container">
+            <h2>Connexion</h2>
+            <form id="formConnexion">
+                <input type="email" id="emailConnexion" placeholder="Email" required>
+                <div class="password-field">
+                    <input type="password" id="passwordConnexion" placeholder="Mot de passe" required>
+                    <button type="button" class="toggle-password" onclick="togglePassword('passwordConnexion')">
+                        <i class="fas fa-eye" id="passwordConnexion-icon"></i>
+                    </button>
+                </div>
+                <button type="submit">Se connecter</button>
+            </form>
+            <p>Pas de compte? <a href="#" onclick="afficherInscription()">S'inscrire</a></p>
+        </div>
+
+        <div class="auth-container" id="inscriptionContainer" style="display:none;">
+            <h2>Inscription</h2>
+            <form id="formInscription" enctype="multipart/form-data">
+                <input type="text" id="nomInscription" placeholder="Nom" required>
+                <input type="text" id="prenomInscription" placeholder="Prénom" required>
+                <input type="email" id="emailInscription" placeholder="Email" required>
+                <input type="tel" id="telephoneInscription" placeholder="Téléphone">
+                <div class="password-field">
+                    <input type="password" id="passwordInscription" placeholder="Mot de passe" required>
+                    <button type="button" class="toggle-password" onclick="togglePassword('passwordInscription')">
+                        <i class="fas fa-eye" id="passwordInscription-icon"></i>
+                    </button>
+                </div>
+                <div class="file-upload">
+                    <label for="photoInscription"><i class="fas fa-camera"></i> Photo de profil (optionnel)</label>
+                    <input type="file" id="photoInscription" accept="image/*">
+                    <span id="photoFileName"></span>
+                </div>
+                <button type="submit">S'inscrire</button>
+            </form>
+            <p>Déjà un compte? <a href="#" onclick="afficherConnexion()">Se connecter</a></p>
+        </div>
+    </section>
+
+    <!-- Modal Panier -->
+    <div id="modalPanier" class="modal">
+        <div class="modal-content">
+            <span class="close" onclick="fermerPanier()">&times;</span>
+            <h2>Mon Panier</h2>
+            <div id="panierItems"></div>
+            <div class="panier-total">
+                <strong>Total: <span id="panierTotal">0</span> FCFA</strong>
+            </div>
+            <button onclick="passerCommande()" class="btn-commander">Commander sur WhatsApp</button>
+        </div>
+    </div>
+
+    <!-- Modal Modification Produit -->
+    <div id="modalModifierProduit" class="modal">
+        <div class="modal-content">
+            <span class="close" onclick="fermerModalModifier()">&times;</span>
+            <h2>Modifier le produit</h2>
+            <form id="formModifierProduit" enctype="multipart/form-data">
+                <input type="hidden" id="modifProduitId">
+                <input type="text" id="modifNomProduit" placeholder="Nom du produit" required>
+                <textarea id="modifDescProduit" placeholder="Description" required></textarea>
+                <input type="number" id="modifPrixProduit" placeholder="Prix (minimum 25 FCFA)" step="0.01" min="25" required>
+                <input type="number" id="modifPrixPromoProduit" placeholder="Prix promo (optionnel)" step="0.01" min="25">
+                <input type="number" id="modifStockProduit" placeholder="Stock" min="0" required>
+                <select id="modifCategorieProduit" required></select>
+                <div class="file-upload">
+                    <label for="modifImageProduit"><i class="fas fa-upload"></i> Changer l'image (optionnel)</label>
+                    <input type="file" id="modifImageProduit" accept="image/*">
+                    <span id="modifImageFileName"></span>
+                </div>
+                <img id="modifImagePreview" style="max-width:200px; margin:1rem 0; border-radius:8px; display:none;">
+                <label><input type="checkbox" id="modifEstLimite"> Édition limitée</label>
+                <label><input type="checkbox" id="modifEstPromo"> En promotion</label>
+                <button type="submit"><i class="fas fa-save"></i> Enregistrer les modifications</button>
+            </form>
+        </div>
+    </div>
+
+    <!-- Paramètres thème -->
+    <div class="theme-selector">
+        <button onclick="toggleThemeMenu()"><i class="fas fa-palette"></i></button>
+        <div id="themeMenu" class="theme-menu" style="display:none;">
+            <button onclick="changerTheme('orange')"><i class="fas fa-circle" style="color:#ff6a00"></i> Orange</button>
+            <button onclick="changerTheme('jaune')"><i class="fas fa-circle" style="color:#ff9900"></i> Jaune</button>
+            <button onclick="changerTheme('rouge')"><i class="fas fa-circle" style="color:#e53238"></i> Rouge</button>
+            <button onclick="changerTheme('rose')"><i class="fas fa-circle" style="color:#ff69b4"></i> Rose</button>
+            <button onclick="changerTheme('noir')"><i class="fas fa-circle" style="color:#1a1a1a"></i> Noir</button>
+        </div>
+    </div>
+
+    <!-- Conteneur pour les notifications toast -->
+    <div id="toastContainer"></div>
+
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <script src="config.js"></script>
+    <script src="app.js"></script>
+</body>
+</html>
